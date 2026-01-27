@@ -2,6 +2,11 @@
 
 - Revvin' up my engine and starting today _(27/01/2026)_ , will document here my progress, issues, blockers, approach and inter-alia on building this A2A system x402. ❤️‍🔥🚀🌟
 
+<div align="center">
+<img width="500" height="370" alt="A2A" src="https://github.com/user-attachments/assets/703f0097-b083-4be0-bea3-9b24ae41be22" />
+</div>
+
+
 ## Roadmap (Condensed)
 
 | Phase | Focus |
@@ -15,3 +20,16 @@
 | **7–9** | Agent cards, capability taxonomy, discovery; inter-agent protocol (CID-based); trust & validation (reputation, attestations, disputes). |
 | **10–12** | Data pipeline (sharding, manifests, caching, GC); observability (logging, tracing, metrics, alerts); tests (unit, integration, contracts, payments, load). |
 | **13–18** | CLI/SDK, optional dashboard, security harden, mainnet migration, economic design, ecosystem tooling. |
+
+---
+<div align="center">
+<img width="800" height="570" alt="A2A" src="https://github.com/user-attachments/assets/b2a399f9-2874-4a06-8049-888b8eb3b73a" />
+</div>
+
+### Imp Links
+
+- https://www.x402.org/
+- https://github.com/coinbase/x402
+- https://eips.ethereum.org/EIPS/eip-8004
+- https://docs.storacha.network/
+- https://github.com/storacha/upload-service
