@@ -1,8 +1,14 @@
+## Etymology and Nuances
 - Rachax402: Rooted from **Storacha** (decentralized storage) + **x402** (payment protocol). The name reflects our core infrastructure: content-addressed storage meets pay-per-task Agent economics.
-- Its basically I'm trying to workaround with two ElizaOS Agents:
+- Basically, I'm trying to workaround with two ElizaOS Agents:
 - `AgentA` in the suit of a _Pleader_ for a Data Analysis service, whereas `AgentB` dressed up as `Data Analysis Service Provider` on the `ERC-8004` to _antiphon_ or co-ordinate(call-response) with each other and pay `(via x402)` and execute their `respective quests` seamlessly.
 
 > Antiphon is the agent-to-agent coordination and payment layer within our entire Rachax402 system cuz the name **Antiphon** is Greek _antiphōnos_, meaning `“sounding in response.”`
+
+<div align="center" >
+<img width="836" height="500" alt="ChatGPT Image Jan 27, 2026, 06_24_39 PM" src="https://github.com/user-attachments/assets/61dfccd3-61eb-4dc6-81bf-e3bb34d3e9bf" />
+</div>
+
 
 ## ERC-8004: Only Imp Stuff
 
