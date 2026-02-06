@@ -1,4 +1,3 @@
-# Welcome to the Rachax402 wiki!
 
 - Revvin' up my engine and starting today _(27/01/2026)_ , will document here my progress, issues, blockers, approach and inter-alia on building this A2A system x402. ❤️‍🔥🚀🌟
 
