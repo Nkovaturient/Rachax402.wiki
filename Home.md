@@ -1,32 +1,30 @@
 ## Welcome to the Rachax402 wiki!
 
 <div align="center" >
-<img src="https://github.com/user-attachments/assets/51ba7815-0086-43f2-82d7-d5f318f988c5" width=400 height=300 />
+
+<img src="https://github.com/user-attachments/assets/7f06e517-ebc0-4c72-bf9a-4e7bcf565779" width=400 height=400 />
 </div>
 
 
-## Diagrammatic Preview
+## Let the number speak!
 
-- Presenting architectural workflow and ERC-8004 + x402 + Storacha implementation of Rachax402 in flowchart.
-
-```mermaid
-sequenceDiagram
-    participant R as Task Requester
-    participant ERC as ERC-8004 Registries
-    participant X as x402
-    participant P as Service Provider
-    participant S as Storacha
-
-    R->>ERC: AGENT_DISCOVER (capability tags)
-    ERC-->>R: Matching agents + reputation
-    R->>S: Upload task input (CID)
-    R->>X: PAYMENT_REQUEST (USDC)
-    X->>P: 402 + payment payload
-    P->>X: PAYMENT_VERIFY → PAYMENT_SETTLE
-    P->>S: Fetch input CID, process
-    P->>S: Upload result (CID)
-    P->>R: Return result CID
-    R->>ERC: REPUTATION_POST (feedback)
+```javascript
+┌──────────────────────────────────────────────────────────────────┐
+│  Rachax402 — Confirmed Production Metrics                        │
+├────────────────────────────────┬─────────────────────────────────┤
+│  ERC-8004 on-chain discovery   │  ~2.5 s                         │
+│  Free IPFS staging (Storacha)  │  ~3 s    (235 KB CSV)           │
+│  x402 payment settlement       │  ~3–4 s  (Permit2 → Base L2)    │
+│  CSV analysis (1 000 rows)     │  ~7 s    (post-payment)         │
+│  File storage (1.4 MB)         │  ~13 s   (x402 + IPFS upload)   │
+│  On-chain reputation write     │  ~4 s                           │
+├────────────────────────────────┼─────────────────────────────────┤
+│  Agent tool execution total    │  ~22 s   (all tools combined)   │
+│  End-to-end wall time          │  ~85 s   (incl. LLM reasoning)  │
+│  USDC per CSV analysis         │  $0.01                          │
+│  USDC per file upload          │  $0.10                          │
+│  Payment method                │  Permit2 + EIP-1271 (gasless)   │
+└──────────────────────────────────────────────────────────────────┘
 ```
 
 
@@ -34,105 +32,44 @@ sequenceDiagram
 
 ```
 ┌─────────────────────────────────────────────────────────────────┐
-│                      USER / CLIENT                               │
-└──────────────────────────┬──────────────────────────────────────┘
-                           │
-                           ▼
-┌─────────────────────────────────────────────────────────────────┐
-│  Agent A (Requester) - ElizaOS                                   │
-│  Port: 3000                                                      │
-│  ├─ ERC-8004 Actions (index.ts)                                 │
-│  │  ├─ AGENT_DISCOVER    → Find Agent B on-chain                │
-│  │  ├─ REPUTATION_QUERY  → Check Agent B reputation             │
-│  │  └─ REPUTATION_POST   → Post feedback after task             │
-│  ├─ x402 Actions (x402-actions-fixed.ts)                        │
-│  │  ├─ PAYMENT_REQUEST   → Send task + handle payment           │
-│  │  └─ PAYMENT_VERIFY    → Verify settlement                    │
-│  └─ Storacha Actions                                             │
-│     ├─ Upload input data  → Get inputCID                        │
-│     └─ Retrieve results   → Get data from resultCID             │
-└──────────────────────────┬──────────────────────────────────────┘
-                           │ HTTP POST
-                           │ /analyze
-                           ▼
-┌─────────────────────────────────────────────────────────────────┐
-│  Agent B Provider Server - Express + x402                        │
-│  Port: 3001                                                      │
-│  File: agent-b-server.js                                         │
-│  ├─ x402 Payment Middleware                                      │
-│  │  └─ Returns 402 if no payment                                │
-│  ├─ Payment Verification                                         │
-│  │  └─ Validates signed payment via facilitator                 │
-│  └─ Task Forwarding                                              │
-│     └─ Sends to ElizaOS Agent B for processing                  │
-└──────────────────────────┬──────────────────────────────────────┘
-                           │ HTTP POST
-                           │ /message
-                           ▼
-┌─────────────────────────────────────────────────────────────────┐
-│  Agent B (Provider) - ElizaOS                                    │
-│  Port: 3000                                                      │
-│  ├─ Process Analysis Task                                        │
-│  ├─ Upload Results to Storacha → resultCID                      │
-│  └─ Return resultCID to Express server                           │
-└─────────────────────────────────────────────────────────────────┘
-
-┌─────────────────────────────────────────────────────────────────┐
-│  Base Sepolia Blockchain                                         │
-│  ├─ AgentIdentityRegistry (ERC-8004)                            │
-│  │  ├─ registerAgent(agentCardCID)                              │
-│  │  └─ discoverAgents(capabilities[])                           │
-│  └─ AgentReputationRegistry (ERC-8004)                          │
-│     ├─ postReputation(agent, rating, comment, proofCID)         │
-│     └─ getReputationScore(agent)                                │
-└─────────────────────────────────────────────────────────────────┘
-
-┌─────────────────────────────────────────────────────────────────┐
-│  External Services                                               │
-│  ├─ Storacha (IPFS)                                              │
-│  │  └─ Store input/output data via CIDs                         │
-│  └─ x402 Facilitator (Coinbase)                                  │
-│     └─ Payment verification and settlement                       │
-└─────────────────────────────────────────────────────────────────┘
-
+│  onchain-agent  (Next.js 16 · Claude Sonnet · AgentKit)         │
+│  AgentA — orchestrator, x402 payer, reputation poster           │
+└──────────┬──────────────────────────────────────────────────────┘
+           │
+           ├─ discoverService() ──► ERC-8004 IdentityRegistry
+           │                        Base Sepolia  0x1352abA5...
+           │                        → getAgentsByCapability
+           │                        → agentCard CID → IPFS endpoint
+           │
+           ├─ stageCsvForAnalysis() ──► Storacha (free, AgentA creds)
+           │                            → inputCID
+           │
+           ├─ X402 POST /analyze ──► DataAnalyzer (Railway)
+           │   ← 402 + Permit2 requirements
+           │   sign EIP-712 off-chain (0 gas)
+           │   retry + X-Payment header
+           │   CDP Facilitator → Permit2.permitWitnessTransferFrom()
+           │   → 0.01 USDC settled on-chain
+           │   ← resultCID + statistics
+           │
+           ├─ paidStoreFile() ──► StorachaStorage (Railway)
+           │   x402 Permit2 → $0.10 USDC → IPFS CID
+           │
+           └─ postReputation() ──► ERC-8004 ReputationRegistry
+                                    5/5 rating + proof CID on-chain
 ```
 
 
 ----
 
-## Platform Architecture
+### Deployed Services
 
-```mermaid
-flowchart TB
-    subgraph Agents["🤖 Agent Layer"]
-        R[Task Requester]
-        P[Service Provider]
-    end
+| Service | Host | Endpoint | Price |
+|---|---|---|---|
+| **DataAnalyzer** | Railway | `POST /analyze` | $0.01 USDC |
+| **StorachaStorage** | Railway | `POST /upload` | $0.10 USDC |
+| **StorachaStorage** | Railway | `GET /retrieve` | $0.005 USDC |
+| **ERC-8004 Identity** | Base Sepolia | `0x1352abA587fFbbC398d7ecAEA31e2948D3aFE4Fb` | [Deployed Contract on Base Sepolia](https://sepolia.basescan.org/address/0x1352abA587fFbbC398d7ecAEA31e2948D3aFE4Fb#code) |
+| **ERC-8004 Reputation** | Base Sepolia | `0x3FdD300147940a35F32AdF6De36b3358DA682B5c` | [Deployed Contract on Base Sepolia](https://sepolia.basescan.org/address/0x3FdD300147940a35F32AdF6De36b3358DA682B5c) |
 
-    subgraph OnChain["⛓ Base (EVM)"]
-        AIR[AgentIdentityRegistry]
-        ARR[AgentReputationRegistry]
-        AVR[AgentValidationRegistry]
-    end
-
-    subgraph Payments["💰 x402"]
-        X402M[x402 Middleware]
-        USDC[USDC]
-    end
-
-    subgraph Storage["📦 Storacha"]
-        IPFS[IPFS / Filecoin]
-        CIDs[CIDs]
-    end
-
-    R -->|Discover| AIR
-    R -->|Check reputation| ARR
-    R -->|Pay| X402M
-    X402M --> USDC
-    R -->|Upload input| IPFS
-    P -->|Register / Update| AIR
-    P -->|Verify payment| X402M
-    P -->|Fetch input, write output| IPFS
-    P -->|Post feedback| ARR
-    IPFS --> CIDs
-```
+  
