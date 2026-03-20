@@ -1,5 +1,5 @@
 
-> Transparency note for hackathon judges and contributors: all costs below reflect real expenditure building and deploying this project.
+> Transparency note: all costs below reflect real expenditure(investment) in building and deploying this project.
 
 ---
 
